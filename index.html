@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#3157d5"><title>درس‌یار هفتم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fb;color:#19233b;font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#2344b4,#6688f2);color:white;padding:25px 18px 30px;border-radius:0 0 25px 25px}
+header h1{font-size:25px;margin:0 0 8px}header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:760px;margin:auto;padding:14px}.card{background:white;border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 5px 18px #14224a0b}
+label{display:block;font-weight:bold;font-size:13px;margin:11px 0 6px}
+select,input,textarea{width:100%;padding:12px;border:1px solid #dce2f0;border-radius:11px;background:white;font:14px Tahoma;color:#19233b}
+textarea{min-height:85px;resize:vertical}button{border:0;border-radius:11px;background:#3157d5;color:white;padding:12px 15px;font:bold 13px Tahoma;cursor:pointer}
+button.secondary{background:#edf1ff;color:#3157d5}button.danger{background:#fff0f0;color:#bd3030}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid button{min-height:55px}
+.muted{color:#71809a;font-size:12px;line-height:1.8}.result{border-top:1px solid #edf0f6;margin-top:12px;padding-top:12px;line-height:2;white-space:pre-wrap}
+.item{border:1px solid #e8ecf5;border-radius:12px;padding:12px;margin:9px 0}.item h3{font-size:14px;margin:0 0 8px}.item p{font-size:13px;line-height:1.9;margin:0 0 9px;white-space:pre-wrap}
+.pill{display:inline-block;background:#edf1ff;color:#3157d5;border-radius:20px;padding:5px 9px;font-size:11px}
+nav{display:flex;gap:8px;overflow:auto;margin:12px 0}nav button{white-space:nowrap;flex:none}
+.hidden{display:none!important}.heart{float:left;background:transparent;color:#e05275;padding:0 4px;font-size:20px}
+</style></head>
+<body>
+<header><h1>📘 درس‌یار هفتم</h1><p>همراه آموزشی پایه‌های اول تا دوازدهم · نسخه آفلاین</p></header>
+<main>
+<nav>
+<button onclick="showPage('search')">جست‌وجوی سؤال</button>
+<button class="secondary" onclick="showPage('add')">افزودن سؤال</button>
+<button class="secondary" onclick="showPage('saved')">علاقه‌مندی‌ها</button>
+</nav>
+<section id="searchPage">
+<div class="card">
+<span class="pill">بانک سؤال و جواب</span>
+<label>پایه تحصیلی</label><select id="grade"></select>
+<label>درس</label><select id="subject"><option value="">همه درس‌ها</option><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>عربی</option><option>قرآن</option><option>پیام‌های آسمان</option><option>سایر</option></select>
+<label>متن سؤال یا کلمه کلیدی</label><input id="query" placeholder="مثلاً عدد اول چیست؟">
+<button style="width:100%;margin-top:12px" onclick="searchQuestions()">🔎 جست‌وجو</button>
+<p class="muted">برای شروع، چند نمونه سؤال آموزشی در برنامه قرار دارد. بانک کامل کتاب‌ها هنوز باید تکمیل شود.</p>
+</div><div class="card"><h3 style="margin-top:0">نتایج جست‌وجو</h3><div id="results" class="muted">برای دیدن سؤال‌ها، جست‌وجو کن.</div></div>
+</section>
+<section id="addPage" class="hidden"><div class="card"><h3>افزودن سؤال و جواب</h3>
+<label>پایه</label><select id="newGrade"></select>
+<label>درس</label><select id="newSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>عربی</option><option>قرآن</option><option>پیام‌های آسمان</option><option>سایر</option></select>
+<label>سؤال</label><textarea id="newQuestion" placeholder="متن سؤال"></textarea>
+<label>پاسخ</label><textarea id="newAnswer" placeholder="پاسخ درست و کامل"></textarea>
+<button style="width:100%;margin-top:10px" onclick="addQuestion()">ذخیره سؤال</button><p class="muted">سؤال‌های افزوده‌شده فقط روی همین دستگاه ذخیره می‌شوند.</p></div></section>
+<section id="savedPage" class="hidden"><div class="card"><h3 style="margin-top:0">سؤال‌های موردعلاقه</h3><div id="savedResults"></div></div></section>
+<footer class="muted" style="text-align:center;padding:20px">درس‌یار هفتم · نسخه آزمایشی ۱.۰</footer>
+</main>
+<script>
+const grades=['اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'];
+function fillGrades(id){const el=document.getElementById(id);grades.forEach((g,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent='پایه '+g;if(i===6)o.selected=true;el.appendChild(o)})}
+fillGrades('grade');fillGrades('newGrade');
+const samples=[
+{grade:7,subject:'ریاضی',q:'عدد اول چیست؟',a:'عدد طبیعی بزرگ‌تر از ۱ که فقط دو شمارندهٔ مثبت، یعنی ۱ و خودش را دارد، عدد اول نامیده می‌شود. مثال: ۲، ۳، ۵ و ۷.'},
+{grade:7,subject:'ریاضی',q:'عدد مرکب چیست؟',a:'عدد طبیعی بزرگ‌تر از ۱ که بیش از دو شمارندهٔ مثبت دارد، عدد مرکب نامیده می‌شود. مثال: ۴، ۶، ۸ و ۹.'},
+{grade:7,subject:'علوم',q:'سلول چیست؟',a:'سلول واحد بنیادی ساختار و عملکرد جانداران است. بدن بسیاری از جانداران از سلول‌ها تشکیل شده است.'},
+{grade:7,subject:'زبان انگلیسی',q:'معنی This چیست؟',a:'This یعنی «این» و برای اشاره به یک شخص یا چیز نزدیک به گوینده به کار می‌رود.'},
+{grade:7,subject:'فارسی',q:'مترادف چیست؟',a:'واژه‌هایی که معنی یکسان یا نزدیک به هم دارند، مترادف نامیده می‌شوند؛ مانند شاد و خوشحال.'},
+{grade:6,subject:'ریاضی',q:'عدد زوج چیست؟',a:'عدد صحیحی که بر ۲ بخش‌پذیر باشد، زوج است؛ مانند ۲، ۴، ۶ و ۸.'}
+];
+function getCustom(){try{return JSON.parse(localStorage.getItem('darsyar_custom')||'[]')}catch{return []}}
+function getSaved(){try{return JSON.parse(localStorage.getItem('darsyar_saved')||'[]')}catch{return []}}
+function allQuestions(){return samples.concat(getCustom())}
+function showPage(p){['search','add','saved'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));if(p==='saved')renderSaved()}
+function searchQuestions(){
+ const g=+document.getElementById('grade').value,s=document.getElementById('subject').value,q=document.getElementById('query').value.trim().toLowerCase();
+ const found=allQuestions().filter(x=>x.grade===g&&(!s||x.subject===s)&&(!q||(x.q+' '+x.a).toLowerCase().includes(q)));
+ renderList(found,'results');
+}
+function renderList(items,target){
+ const el=document.getElementById(target);el.innerHTML='';
+ if(!items.length){el.textContent='سؤالی پیدا نشد. می‌توانی سؤال و پاسخ معتبر آن را از بخش افزودن سؤال وارد کنی.';return}
+ items.forEach((x)=>{const div=document.createElement('div');div.className='item';
+ const h=document.createElement('h3');h.textContent='پایه '+grades[x.grade-1]+' · '+x.subject;const q=document.createElement('p');q.textContent='❓ '+x.q;const a=document.createElement('p');a.textContent='✅ '+x.a;
+ const b=document.createElement('button');b.className='secondary heart';b.textContent=getSaved().some(y=>y.q===x.q&&y.grade===x.grade)?'♥':'♡';b.onclick=()=>toggleSaved(x);
+ div.append(h,q,a,b);el.appendChild(div)});
+}
+function addQuestion(){
+ const grade=+document.getElementById('newGrade').value,subject=document.getElementById('newSubject').value,q=document.getElementById('newQuestion').value.trim(),a=document.getElementById('newAnswer').value.trim();
+ if(!q||!a){alert('لطفاً سؤال و پاسخ را کامل وارد کن.');return}
+ const list=getCustom();list.push({grade,subject,q,a});localStorage.setItem('darsyar_custom',JSON.stringify(list));
+ document.getElementById('newQuestion').value='';document.getElementById('newAnswer').value='';alert('سؤال ذخیره شد.');showPage('search');
+}
+function toggleSaved(x){let list=getSaved(),i=list.findIndex(y=>y.q===x.q&&y.grade===x.grade);if(i>=0)list.splice(i,1);else list.push(x);localStorage.setItem('darsyar_saved',JSON.stringify(list));searchQuestions();renderSaved()}
+function renderSaved(){renderList(getSaved(),'savedResults')}
+searchQuestions();
+</script></body></html>
