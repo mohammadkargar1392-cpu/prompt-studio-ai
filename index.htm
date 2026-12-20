@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پرامپت و تولید عکس</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Tahoma,sans-serif}
+header{text-align:center;padding:25px;background:linear-gradient(135deg,#171717,#483316);border-bottom:2px solid #d5aa50}
+.logo{font-size:38px;color:#edc76a}
+header h2{color:#edc76a}
+header p{font-size:12px;color:#bbb}
+.container{max-width:650px;margin:auto;padding:14px}
+.card{background:#1b1b1b;border:1px solid #57421f;border-radius:17px;padding:17px;margin-bottom:18px}
+h3{color:#e8bc5c;margin-top:0}
+label{display:block;margin-top:14px;font-size:13px;color:#ddd}
+input,select,textarea{width:100%;padding:13px;margin-top:8px;border:1px solid #4d3b20;border-radius:10px;background:#292929;color:white;font-family:inherit;font-size:14px}
+button,.download{display:block;width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:linear-gradient(120deg,#a87824,#f0cc75);color:#161616;font-weight:bold;font-size:14px;text-align:center;text-decoration:none;cursor:pointer}
+.secondary{background:#303030;color:#e8bc5c;border:1px solid #9a7734}
+.preview{display:block;width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-top:12px}
+.order{background:#292929;padding:14px;margin-top:12px;border-radius:12px;border:1px solid #57421f;overflow-wrap:anywhere}
+.status{color:#edc76a;font-size:13px}
+.hidden{display:none}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦</div>
+<h2>پرامپت و تولید عکس</h2>
+<p>استودیوی حرفه‌ای سفارش تصاویر خلاقانه</p>
+</header>
+
+<div class="container">
+
+<section class="card">
+<h3>✦ ثبت سفارش تصویر</h3>
+
+<label>نام و نام خانوادگی</label>
+<input id="name" placeholder="نام شما">
+
+<label>شماره تماس یا شناسه روبیکا</label>
+<input id="contact" placeholder="راه ارتباطی">
+
+<label>توضیحات تصویر</label>
+<textarea id="description" rows="4" placeholder="تصویر موردنظرت را توضیح بده..."></textarea>
+
+<label>انتخاب سبک تصویر</label>
+<select id="style">
+<option>واقع‌گرایانه</option>
+<option>سینمایی</option>
+<option>سه‌بعدی</option>
+<option>انیمه</option>
+<option>کارتونی</option>
+<option>فانتزی</option>
+<option>پرتره</option>
+<option>طبیعت</option>
+<option>فضایی</option>
+<option>هنری</option>
+<option>نقاشی دیجیتال</option>
+<option>مینیمال</option>
+<option>سایبرپانک</option>
+<option>نوآر</option>
+<option>فوتورئال</option>
+<option>آبرنگ</option>
+<option>کمیک</option>
+<option>معماری</option>
+<option>تبلیغاتی</option>
+<option>لوگو</option>
+<option>ماشین و موتور</option>
+<option>گیمینگ</option>
+<option>عکاسی مد</option>
+<option>پوستر</option>
+</select>
+
+<label>ابعاد تصویر</label>
+<select id="size">
+<option>مربع 1:1</option>
+<option>عمودی 9:16</option>
+<option>افقی 16:9</option>
+<option>عمودی 4:5</option>
+<option>افقی 3:2</option>
+</select>
+
+<label>کیفیت</label>
+<select id="quality">
+<option>استاندارد</option>
+<option>بالا</option>
+<option>بسیار بالا</option>
+</select>
+
+<label>آپلود عکس مرجع</label>
+<input type="file" id="photo" accept="image/*">
+<img id="preview" class="preview hidden">
+
+<button onclick="submitOrder()">ثبت سفارش ✦</button>
+</section>
+
+<section class="card">
+<h3>📦 پیگیری سفارش</h3>
+<input id="track" placeholder="شماره سفارش">
+<button class="secondary" onclick="trackOrder()">پیگیری سفارش</button>
+<div id="trackResult"></div>
+</section>
+
+<section class="card">
+<h3>🔐 پنل مدیریت</h3>
+<input id="password" type="password" placeholder="رمز مدیریت">
+<button class="secondary" onclick="login()">ورود مدیر</button>
+<div id="adminPanel" class="hidden"></div>
+</section>
+
+</div>
+
+<footer>پرامپت و تولید عکس © 2026</footer>
+
+<script>
+const KEY="prompt_studio_orders_v3";
+let orders=[];
+try{
+ orders=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(!Array.isArray(orders))orders=[];
+}catch(e){orders=[]}
+
+let photoData="";
+let photoType="image/jpeg";
+const $=id=>document.getElementById(id);
+
+function save(){
+ try{
+ localStorage.setItem(KEY,JSON.stringify(orders));
+ return true;
+ }catch(e){
+ alert("فضای ذخیره‌سازی پر شده است. لطفاً عکس کوچک‌تری انتخاب کن.");
+ return false;
+ }
+}
+
+$("photo").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(file.size>2*1024*1024){
+ alert("حجم عکس باید کمتر از ۲ مگابایت باشد.");
+ this.value="";
+ return;
+ }
+
+ photoType=file.type||"image/jpeg";
+ const reader=new FileReader();
+
+ reader.onload=function(){
+ photoData=reader.result;
+ $("preview").src=photoData;
+ $("preview").classList.remove("hidden");
+ };
+ reader.readAsDataURL(file);
+});
+
+function submitOrder(){
+ const name=$("name").value.trim();
+ const contact=$("contact").value.trim();
+ const description=$("description").value.trim();
+
+ if(!name||!contact||!description){
+ alert("لطفاً اطلاعات ضروری را کامل کن.");
+ return;
+ }
+
+ const order={
+ id:"PS"+Date.now(),
+ name,contact,description,
+ style:$("style").value,
+ size:$("size").value,
+ quality:$("quality").value,
+ photo:photoData,
+ photoType:photoType,
+ status:"در انتظار بررسی",
+ date:new Date().toLocaleString("fa-IR")
+ };
+
+ orders.push(order);
+ if(!save()){
+ orders.pop();
+ return;
+ }
+
+ alert("سفارش ثبت شد!\nشماره سفارش:\n"+order.id);
+
+ $("name").value="";
+ $("contact").value="";
+ $("description").value="";
+ $("photo").value="";
+ $("preview").classList.add("hidden");
+ photoData="";
+}
+
+function trackOrder(){
+ const id=$("track").value.trim();
+ const result=$("trackResult");
+ result.innerHTML="";
+ const o=orders.find(x=>x.id===id);
+
+ if(!o){
+ result.textContent="سفارشی پیدا نشد.";
+ return;
+ }
+
+ const p=document.createElement("p");
+ p.className="status";
+ p.textContent="وضعیت سفارش: "+o.status;
+ result.appendChild(p);
+}
+
+function login(){
+ if($("password").value!=="1234"){
+ alert("رمز مدیریت اشتباه است.");
+ return;
+ }
+ $("adminPanel").classList.remove("hidden");
+ renderAdmin();
+}
+
+function downloadPhoto(o){
+ if(!o.photo){
+ alert("این سفارش عکس ندارد.");
+ return;
+ }
+
+ try{
+ const parts=o.photo.split(",");
+ const mime=(parts[0].match(/:(.*?);/)||[])[1]||o.photoType||"image/jpeg";
+ const binary=atob(parts[1]);
+ const bytes=new Uint8Array(binary.length);
+
+ for(let i=0;i<binary.length;i++){
+ bytes[i]=binary.charCodeAt(i);
+ }
+
+ const blob=new Blob([bytes],{type:mime});
+ const url=URL.createObjectURL(blob);
+ const ext=mime.split("/")[1].split("+")[0]||"jpg";
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="sefaresh-"+o.id+"."+ext;
+ a.style.display="none";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+ }catch(e){
+ const w=window.open();
+ if(w){
+ w.document.write("<img src='"+o.photo+"' style='max-width:100%'>");
+ w.document.close();
+ }else{
+ alert("مرورگر اجازه دانلود نداده است. عکس را باز کن و از منوی مرورگر ذخیره کن.");
+ }
+ }
+}
+
+function renderAdmin(){
+ const panel=$("adminPanel");
+ panel.innerHTML="<h3>مدیریت سفارش‌ها</h3>";
+
+ if(!orders.length){
+ panel.textContent="هنوز سفارشی ثبت نشده است.";
+ return;
+ }
+
+ orders.forEach(o=>{
+ const div=document.createElement("div");
+ div.className="order";
+
+ const title=document.createElement("b");
+ title.textContent="👤 "+o.name;
+
+ const details=document.createElement("p");
+ details.textContent=o.description;
+
+ const contact=document.createElement("p");
+ contact.textContent="راه ارتباطی: "+o.contact;
+
+ const info=document.createElement("small");
+ info.textContent="شماره: "+o.id+" | سبک: "+o.style+" | ابعاد: "+o.size+" | کیفیت: "+o.quality;
+
+ const date=document.createElement("p");
+ date.textContent=o.date;
+
+ const status=document.createElement("p");
+ status.className="status";
+ status.textContent="وضعیت: "+o.status;
+
+ const select=document.createElement("select");
+ ["در انتظار بررسی","در حال انجام","تکمیل شده","تحویل داده شد","لغو شده"].forEach(s=>{
+ const op=document.createElement("option");
+ op.value=s;
+ op.textContent=s;
+ if(o.status===s)op.selected=true;
+ select.appendChild(op);
+ });
+
+ select.onchange=()=>{
+ o.status=select.value;
+ save();
+ renderAdmin();
+ };
+
+ div.append(title,details,contact,info,date,status,select);
+
+ if(o.photo){
+ const img=document.createElement("img");
+ img.src=o.photo;
+ img.className="preview";
+ div.appendChild(img);
+
+ const download=document.createElement("button");
+ download.textContent="⬇ دانلود عکس سفارش";
+ download.onclick=()=>downloadPhoto(o);
+ div.appendChild(download);
+ }
+
+ const del=document.createElement("button");
+ del.textContent="حذف سفارش";
+ del.className="secondary";
+ del.onclick=()=>{
+ if(confirm("این سفارش حذف شود؟")){
+ orders=orders.filter(x=>x.id!==o.id);
+ save();
+ renderAdmin();
+ }
+ };
+
+ div.appendChild(del);
+ panel.appendChild(div);
+ });
+}
+</script>
+</body>
+</html>
